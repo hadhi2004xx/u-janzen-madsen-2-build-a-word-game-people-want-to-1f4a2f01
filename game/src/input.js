@@ -30,21 +30,21 @@ export class Input {
     // Ignore keys with modifiers (browser shortcuts stay usable).
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    // Tab is the hint key: it is not a letter, so it can never collide
+    // with typing. H/P/R/M are NOT command keys during play: they are
+    // letters, and a word game that cannot type FIRE or WORD is broken.
+    // P/R/M act only on the paused / game-over screens, routed by main.js.
+    if (k === 'Tab') { e.preventDefault(); this.emit('hint'); return; }
+    if (k === 'Enter') { e.preventDefault(); this.emit('submit'); return; }
+    if (k === 'Backspace') { e.preventDefault(); this.emit('backspace'); return; }
+    if (k === 'Escape') { e.preventDefault(); this.emit('escape'); return; }
+    if (k === ' ' || k === 'Spacebar') { e.preventDefault(); this.emit('space'); return; }
     if (/^[a-zA-Z]$/.test(k)) {
       e.preventDefault();
       this.emit('letter', k.toUpperCase());
       return;
     }
-    if (k === 'Enter') { e.preventDefault(); this.emit('submit'); return; }
-    if (k === 'Backspace') { e.preventDefault(); this.emit('backspace'); return; }
-    if (k === 'Escape') { e.preventDefault(); this.emit('escape'); return; }
-    if (k === ' ' || k === 'Spacebar') { e.preventDefault(); this.emit('space'); return; }
-    const lower = k.toLowerCase();
-    if (lower === 'h') { this.emit('hint'); return; }
-    if (lower === 'p') { this.emit('pause'); return; }
-    if (lower === 'r') { this.emit('restart'); return; }
-    if (lower === 'm') { this.emit('mute'); return; }
-    if (lower === '1' || lower === '2' || lower === '3') { this.emit('mode', Number(lower)); }
+    if (k === '1' || k === '2' || k === '3') { this.emit('mode', Number(k)); }
   }
 
   _toCanvas(e) {

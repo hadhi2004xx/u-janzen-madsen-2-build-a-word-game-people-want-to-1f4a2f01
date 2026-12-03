@@ -33,7 +33,16 @@ function startGame() {
 }
 
 input.on('letter', (ch) => {
-  if (game.state === 'playing') game.typeLetter(ch);
+  if (game.state === 'playing') {
+    game.typeLetter(ch);
+  } else if (game.state === 'paused' && ch === 'P') {
+    // P resumes from pause. During play P is just the letter P.
+    game.togglePause();
+  } else if ((game.state === 'paused' || game.state === 'over') && ch === 'R') {
+    game.restart();
+  } else if (game.state !== 'playing' && ch === 'M') {
+    game.toggleMute();
+  }
 });
 input.on('submit', () => {
   if (game.state === 'title') startGame();
@@ -46,15 +55,14 @@ input.on('space', () => {
 });
 input.on('backspace', () => game.backspaceGuess());
 input.on('escape', () => {
-  if (game.state === 'playing') game.clearGuess();
-  else if (game.state === 'paused') game.togglePause();
+  // ESC first clears a typed word, then pauses: one key, no conflict with
+  // typing, and it can never delete a word by accident.
+  if (game.state === 'playing') {
+    if (game.guess) game.clearGuess();
+    else game.togglePause();
+  } else if (game.state === 'paused') game.togglePause();
 });
 input.on('hint', () => game.useHint());
-input.on('pause', () => game.togglePause());
-input.on('restart', () => {
-  if (game.state !== 'title') game.restart();
-});
-input.on('mute', () => game.toggleMute());
 input.on('mode', (n) => {
   if (game.state === 'title') game.setModeIndex(n - 1);
 });
@@ -62,6 +70,7 @@ input.on('button', (id) => {
   sound.resume();
   if (id === 'start') startGame();
   else if (id === 'hint') game.useHint();
+  else if (id === 'mute') game.toggleMute();
   else if (id === 'gameover') game.restart();
   else if (id.startsWith('mode-')) game.setModeIndex(Number(id.slice(5)));
 });

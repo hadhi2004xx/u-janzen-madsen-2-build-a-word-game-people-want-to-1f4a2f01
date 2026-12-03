@@ -333,7 +333,7 @@ export class Renderer {
       ctx.font = `400 14px ${MONO}`;
       ctx.fillText('No words yet — type your first word.', px, wy + 28);
     }
-    // Hint button + controls.
+    // Hint + mute buttons.
     const by = 500;
     const hintHover = this.input.hover(px, by, 220, 52);
     ctx.fillStyle = hintHover ? 'rgba(16,185,129,0.22)' : 'rgba(16,185,129,0.12)';
@@ -344,14 +344,23 @@ export class Renderer {
     ctx.fillStyle = COLORS.good;
     ctx.font = `700 16px ${MONO}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`HINT  [H]  −${HINT_COST}`, px + 110, by + 32);
+    ctx.fillText(`HINT  [TAB]  −${HINT_COST}`, px + 110, by + 32);
     buttons.push({ x: px, y: by, w: 220, h: 52, id: 'hint' });
+    const muteHover = this.input.hover(px + 240, by, 140, 52);
+    ctx.fillStyle = muteHover ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.04)';
+    rr(ctx, px + 240, by, 140, 52, 8);
+    ctx.fill();
+    ctx.strokeStyle = COLORS.panelLine;
+    ctx.stroke();
+    ctx.fillStyle = game.muted ? COLORS.accentSoft : COLORS.dim;
+    ctx.fillText(game.muted ? 'MUTED' : 'MUTE  [M]', px + 310, by + 32);
+    buttons.push({ x: px + 240, y: by, w: 140, h: 52, id: 'mute' });
     ctx.textAlign = 'left';
     ctx.fillStyle = COLORS.dim;
     ctx.font = `400 14px ${MONO}`;
     const ctlY = by + 84;
-    ctx.fillText('ENTER submit   ·   BACKSPACE undo   ·   ESC clear', px, ctlY);
-    ctx.fillText('P pause   ·   R restart   ·   M mute   ·   H hint', px, ctlY + 24);
+    ctx.fillText('ENTER submit   ·   BACKSPACE undo   ·   ESC clear / pause', px, ctlY);
+    ctx.fillText('TAB hint   ·   R restart when paused   ·   M mute when paused', px, ctlY + 24);
     ctx.fillText('Letters fall from real words — the board is always solvable.', px, ctlY + 56);
     ctx.fillStyle = COLORS.faint;
     ctx.font = `400 12px ${MONO}`;

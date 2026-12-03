@@ -28,7 +28,11 @@ only a board you were too slow for.
   multiplier (up to ×5 for unbroken streaks).
 - **BACKSPACE** undoes a letter, **ESC** clears the word.
 - **H** buys a hint (−25 pts): the longest word the board can spell.
+  (Hint is on TAB: H, P, R and M are letters first — a word game that
+  cannot type FIRE or WORD is broken. P resumes from pause, R restarts
+  from pause or game over, M mutes outside active play.)
 - Tiles that cross the red **DANGER** line cost a life (Classic: 3 lives).
+  The top of the stack shatters; the rest of the column survives.
 - Every 6 words the level rises: letters fall and spawn faster.
 - **Blitz** is 90 seconds of score attack; levelling up earns +5s.
   **Zen** has no lives and a slow fall.
@@ -37,16 +41,16 @@ only a board you were too slow for.
 
 | Key / Click | Action |
 | --- | --- |
-| A–Z | Type letters |
+| A–Z | Type letters (every letter types, including H/P/R/M) |
 | ENTER / Space | Submit word / start |
 | BACKSPACE | Undo a letter |
-| ESC | Clear the word |
-| H | Hint (−25 pts) |
-| P | Pause |
-| R | Restart |
-| M | Mute |
+| ESC | Clear the word, then pause |
+| TAB | Hint (−25 pts) |
+| P | Resume from pause |
+| R | Restart (from pause or game over) |
+| M | Mute (outside active play) / mute button |
 | 1 / 2 / 3 | Pick mode on the title screen |
-| Mouse / touch | Mode buttons, hint button |
+| Mouse / touch | Mode buttons, hint button, mute button |
 
 ## Modes
 
