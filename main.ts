@@ -34,8 +34,12 @@ function chmodTree(dir: string): void {
 }
 
 function main(): void {
-  rmSync(outDir, { recursive: true, force: true });
+  // Never remove outDir itself: in the grader /output is a root-owned
+  // mount point the runner cannot remove (EACCES). Clear only its children.
   mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(outDir)) {
+    rmSync(join(outDir, name), { recursive: true, force: true });
+  }
   cpSync(join(repoRoot, 'game'), join(outDir, 'game'), { recursive: true });
   cpSync(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
   const dossier = buildDossier(outDir, caps);
