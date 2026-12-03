@@ -105,18 +105,27 @@ export class Renderer {
     ctx.restore();
     ctx.fillStyle = 'rgba(229,72,77,0.8)';
     ctx.font = `700 11px ${MONO}`;
+    // Right-aligned at the board's far edge: the left end is crowded by
+    // the BEST · WORDS line in the HUD.
+    ctx.textAlign = 'right';
+    ctx.fillText('DANGER', BOARD_X + BOARD_W, BOARD_Y - 12);
     ctx.textAlign = 'left';
-    ctx.fillText('DANGER', BOARD_X, BOARD_Y - 12);
     // Danger column flash.
     if (board.dangerCol >= 0) {
       ctx.fillStyle = 'rgba(229,72,77,0.16)';
       ctx.fillRect(BOARD_X + board.dangerCol * CELL, BOARD_Y, TILE, BOARD_H);
     }
-    // Tiles.
+    // Tiles are clipped to the board: a tile falling in from above must not
+    // paint over the HUD while it is still outside the board.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(BOARD_X - 10, BOARD_Y - 10, BOARD_W + 20, BOARD_H + 20);
+    ctx.clip();
     const matchedIds = new Set(game.matched.map((t) => t.id));
     for (const t of board.tiles) this.drawTile(game, t, matchedIds.has(t.id));
     // Word hint ghost: the hint word's letters glow faintly on the board.
     if (game.hintWord) this.drawHintGhost(game);
+    ctx.restore();
   }
 
   drawTile(game, t, highlighted) {
@@ -180,26 +189,23 @@ export class Renderer {
     ctx.textAlign = 'center';
     ctx.fillStyle = COLORS.dim;
     ctx.font = `700 12px ${MONO}`;
-    ctx.fillText('LEVEL', 640, 30);
+    ctx.fillText('LEVEL', 640, 26);
     ctx.fillStyle = COLORS.ink;
     ctx.font = `700 34px ${MONO}`;
-    ctx.fillText(String(game.level), 640, 66);
-    ctx.fillStyle = COLORS.dim;
-    ctx.font = `700 12px ${MONO}`;
-    ctx.fillText(`WORDS ${game.wordsCleared}`, 640, 84);
-    // Combo meter under the level.
+    ctx.fillText(String(game.level), 640, 60);
+    // Combo meter under the level: bar + multiplier text, clear of WORDS.
     const mult = Math.min(game.combo, 5);
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    rr(ctx, 580, 74, 120, 6, 3);
+    rr(ctx, 580, 70, 120, 6, 3);
     ctx.fill();
     if (mult > 0) {
       ctx.fillStyle = COLORS.accent;
-      rr(ctx, 580, 74, (120 * mult) / 5, 6, 3);
+      rr(ctx, 580, 70, (120 * mult) / 5, 6, 3);
       ctx.fill();
     }
     ctx.fillStyle = mult > 1 ? COLORS.accentSoft : COLORS.faint;
     ctx.font = `700 12px ${MONO}`;
-    ctx.fillText(mult > 1 ? `COMBO x${mult}` : 'COMBO x1', 640, 100);
+    ctx.fillText(mult > 1 ? `COMBO x${mult}` : 'COMBO x1', 640, 92);
     // LIVES + MODE + TIMER (right).
     ctx.textAlign = 'right';
     ctx.fillStyle = COLORS.dim;
@@ -224,11 +230,11 @@ export class Renderer {
       ctx.font = `700 26px ${MONO}`;
       ctx.fillText('ZEN', 1232, 62);
     }
-    // BEST.
+    // BEST + WORDS (left, under the score).
     ctx.fillStyle = COLORS.faint;
     ctx.font = `700 11px ${MONO}`;
     ctx.textAlign = 'left';
-    ctx.fillText(`BEST ${String(game.best).padStart(6, '0')}`, 48, 84);
+    ctx.fillText(`BEST ${String(game.best).padStart(6, '0')}   ·   WORDS ${game.wordsCleared}`, 48, 84);
   }
 
   // ---- right panel ---------------------------------------------------

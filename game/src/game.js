@@ -95,7 +95,13 @@ export class Game {
   }
 
   addFloat(x, y, text, color) {
-    this.floats.push({ x, y, text, color: color || '#F2F0EB', born: this.now, life: 1100 });
+    // Every float anchors at the same point and stacks upward by its index
+    // among live floats: fast successive clears (+points, then COMBO) print
+    // as a tidy column instead of on top of each other.
+    const stack = this.floats.length;
+    const ax = BOARD_X + BOARD_W / 2;
+    const ay = BOARD_Y + BOARD_H / 2 - 40 - stack * 30;
+    this.floats.push({ x: ax, y: ay, text, color: color || '#F2F0EB', born: this.now, life: 1100 });
   }
 
   burst(x, y, color, n) {
@@ -172,9 +178,11 @@ export class Game {
     this.score += points;
     this.board.clearTiles(m.matched);
     this.burstTiles(m.matched, '#FF4F00');
-    const cx = BOARD_X + BOARD_W / 2;
-    this.addFloat(cx, BOARD_Y + BOARD_H / 2 - 40, `+${points}`, '#FFB000');
-    if (mult > 1) this.addFloat(cx, BOARD_Y + BOARD_H / 2, `COMBO x${mult}`, '#FF4F00');
+    // A new clear replaces the old floats: the latest feedback is the one
+    // that matters, and stacked generations print on top of each other.
+    this.floats = [];
+    this.addFloat(0, 0, `+${points}`, '#FFB000');
+    if (mult > 1) this.addFloat(0, 0, `COMBO x${mult}`, '#FF4F00');
     this.sound.clear(this.combo);
     this.wordsCleared += 1;
     this.wordsFound.unshift(word);
@@ -221,10 +229,13 @@ export class Game {
   }
 
   // Longest dictionary word whose letters are all on the board.
-  findWordOnBoard() {
+  // maxLen caps the word length: the shot driver prefers short words so
+  // banking a few does not strip the board bare; the hint button (no cap)
+  // still returns the most valuable word.
+  findWordOnBoard(maxLen = 8) {
     const counts = this.board.letterCounts();
     for (const word of WORDS_LONGEST_FIRST) {
-      if (word.length < MIN_WORD) continue;
+      if (word.length < MIN_WORD || word.length > maxLen) continue;
       const need = {};
       let ok = true;
       for (const ch of word) {
@@ -281,7 +292,7 @@ export class Game {
   }
 
   onDanger(col) {
-    const cleared = this.board.clearColumn(col);
+    const cleared = this.board.clearTopTiles(col, 4);
     this.burstTiles(cleared, '#E5484D');
     this.board.dangerCol = col;
     this.board.dangerUntil = this.now + DANGER_FLASH_MS;
@@ -319,6 +330,7 @@ export class Game {
       p.vy += 320 * dt;
     }
     this.floats = this.floats.filter((f) => now - f.born < f.life);
-    for (const f of this.floats) f.y -= 34 * dt;
+    // Floats do NOT drift: they fade in place. Drifting floats from one
+    // clear rise into the next clear's floats and print on top of them.
   }
 }

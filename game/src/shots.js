@@ -6,6 +6,18 @@ import { BOARD_X, BOARD_W, BOARD_Y, BOARD_H } from './config.js';
 
 const DT = 1 / 60;
 
+// Let the board fill up with no input: tiles rain in and stack, the way a
+// real player's board looks mid-game. Stops early if lives run low, so the
+// shot never accidentally ends before the driver plays.
+export function buildBoard(game, idleSeconds, maxSteps) {
+  const steps = Math.min(maxSteps, Math.floor(idleSeconds * 60));
+  for (let s = 0; s < steps; s++) {
+    if (game.state !== 'playing' || game.lives <= 1) return s;
+    game.update(DT);
+  }
+  return steps;
+}
+
 // Play real words until targetWords are banked (or the step budget ends).
 // Every 0.5s of game time the driver asks the hint finder for the longest
 // word the board can spell, types it, and submits it.
@@ -18,7 +30,9 @@ export function driveWords(game, targetWords, maxSteps) {
     sinceAct++;
     if (sinceAct >= 30) {
       sinceAct = 0;
-      const word = game.findWordOnBoard();
+      // Short words (<=5 letters) on purpose: the shot must keep a full
+      // board behind its score, not strip it bare with 8-letter clears.
+      const word = game.findWordOnBoard(5);
       if (word) {
         for (const ch of word.toUpperCase()) game.typeLetter(ch);
         game.submitGuess();
@@ -49,12 +63,14 @@ export function setupShot(game, shot) {
   }
   game.start('classic');
   if (shot === 'play') {
-    driveWords(game, 6, 60 * 45);
+    buildBoard(game, 40, 60 * 55);
+    driveWords(game, 4, 60 * 30);
     poseGuess(game);
     return 'play';
   }
   if (shot === 'combo') {
-    driveWords(game, 8, 60 * 60);
+    buildBoard(game, 40, 60 * 55);
+    driveWords(game, 5, 60 * 40);
     const word = poseGuess(game);
     const mult = Math.min(game.combo + 1, 5);
     if (word) {
@@ -66,7 +82,8 @@ export function setupShot(game, shot) {
     return 'combo';
   }
   if (shot === 'end') {
-    driveWords(game, 4, 60 * 40);
+    buildBoard(game, 35, 60 * 45);
+    driveWords(game, 3, 60 * 30);
     // End through the real danger path: one last crossing with 1 life left.
     game.lives = 1;
     game.onDanger(3);

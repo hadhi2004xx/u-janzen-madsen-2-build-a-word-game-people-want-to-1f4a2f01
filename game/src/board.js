@@ -38,13 +38,14 @@ export class Board {
 
   // Drop one letter now. Letters come from a queue filled with one whole
   // dictionary word at a time, so every spawned word's letters all arrive
-  // and the board always holds playable words.
+  // and the board always holds playable words. Tiles store UPPERCASE
+  // letters: input, matching, hints and letter values all speak uppercase.
   spawnLetter() {
     if (this.spawnQueue.length === 0) {
       const word = this.rng.pick(SPAWN_WORDS);
       this.spawnQueue = this.rng.shuffled(word.split(''));
     }
-    const letter = this.spawnQueue.shift();
+    const letter = this.spawnQueue.shift().toUpperCase();
     const col = this.rng.int(COLS);
     const slot = this.assigned(col);
     const tile = {
@@ -66,7 +67,7 @@ export class Board {
   // column, so the first board always spells playable words.
   dealOpening(word) {
     const cols = this.rng.shuffled([0, 1, 2, 3, 4, 5, 6]);
-    word.split('').forEach((letter, i) => {
+    word.toUpperCase().split('').forEach((letter, i) => {
       const col = cols[i % COLS];
       const slot = this.assigned(col);
       this.tiles.push({
@@ -96,7 +97,10 @@ export class Board {
           t.state = 'gone';
         } else {
           t.state = 'rest';
-          this.stacks[t.col].push(t);
+          // A tile re-falling after a clear is still in its stack array;
+          // only add it when it is not there already, or the stack height
+          // (and the danger math) inflates with duplicates.
+          if (!this.stacks[t.col].includes(t)) this.stacks[t.col].push(t);
         }
       }
     }
@@ -140,10 +144,15 @@ export class Board {
     }
   }
 
-  clearColumn(col) {
-    const doomed = this.tiles.filter((t) => t.col === col);
-    this.clearTiles(doomed);
-    return doomed;
+  // Remove the top n landed tiles of a column (the ones nearest the danger
+  // line) and let the rest drop. Used by the danger event: losing a life
+  // shatters the top of the stack, not the whole column, so the board stays
+  // playable and a single crossing is not a wipe.
+  clearTopTiles(col, n) {
+    const stack = this.stacks[col];
+    const cut = stack.slice(-n);
+    this.clearTiles(cut);
+    return cut;
   }
 
   // Multiset of letters currently on the board (resting + falling).
